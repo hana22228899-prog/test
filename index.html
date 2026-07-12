@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crown Stores RMS</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome (icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Login View -->
+  <div id="login-view" class="view-section active">
+    <div class="login-card">
+      <div class="login-brand"><i class="fa-solid fa-crown" style="color: var(--accent-color);"></i> Crown Stores</div>
+      <div class="login-subtitle">Retail Management System</div>
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="username">Username</label>
+          <input type="text" id="username" class="form-control" required placeholder="director / manager / agent">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" class="form-control" required placeholder="password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Log In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Layout (Hidden by default) -->
+  <div id="app-layout" class="app-container hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <i class="fa-solid fa-crown"></i> Crown Stores
+      </div>
+      <nav class="nav-menu" id="nav-menu">
+        <!-- Injected via JS based on role -->
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div><h2 id="current-page-title" style="margin:0;">Dashboard</h2></div>
+        <div class="user-info">
+          <span class="user-role" id="user-role-display">Role</span>
+          <span id="user-name-display">User Name</span>
+          <button class="btn-logout" id="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</button>
+        </div>
+      </header>
+
+      <!-- Dynamic Views Container -->
+      <div id="views-container">
+        
+        <!-- Director Dashboard View -->
+        <section id="view-director-dashboard" class="view-section">
+          <div class="dashboard-cards">
+            <div class="stat-card">
+              <div class="stat-title">Total Company Sales</div>
+              <div class="stat-value" id="dir-total-sales">$0.00</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-title">Total Inventory Value</div>
+              <div class="stat-value" id="dir-inventory-value">$0.00</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-title">Branches</div>
+              <div class="stat-value">3</div>
+            </div>
+          </div>
+          <div class="table-container">
+            <div class="table-header">
+              <h3>Recent Company-Wide Sales</h3>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Receipt #</th>
+                  <th>Branch</th>
+                  <th>Date</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody id="dir-sales-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Manager Dashboard View -->
+        <section id="view-manager-dashboard" class="view-section">
+          <div class="dashboard-cards">
+            <div class="stat-card">
+              <div class="stat-title">Branch Sales Today</div>
+              <div class="stat-value" id="mgr-daily-sales">$0.00</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-title">Total Products</div>
+              <div class="stat-value" id="mgr-total-products">0</div>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid var(--danger);">
+              <div class="stat-title">Low Stock Alerts</div>
+              <div class="stat-value" id="mgr-low-stock" style="color: var(--danger);">0</div>
+            </div>
+          </div>
+          <div class="table-container">
+            <div class="table-header">
+              <h3>Inventory Overview</h3>
+              <button class="btn btn-primary btn-sm" onclick="app.navigate('inventory')">Manage Inventory</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Stock</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="mgr-inventory-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Agent Dashboard / POS View -->
+        <section id="view-pos" class="view-section">
+          <div class="pos-container">
+            <div class="pos-products">
+              <div class="form-group">
+                <input type="text" id="pos-search" class="form-control" placeholder="Search product or scan barcode...">
+              </div>
+              <div class="dashboard-cards" id="pos-product-list" style="grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem;">
+                <!-- Products injected here -->
+              </div>
+            </div>
+            <div class="pos-cart">
+              <h3>Current Sale</h3>
+              <div id="cart-items" style="min-height: 200px; margin-bottom: 1rem;">
+                <p class="text-muted">Cart is empty</p>
+              </div>
+              <hr style="margin: 1rem 0; border: 0; border-top: 1px solid var(--border-color);">
+              <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.2rem; margin-bottom: 1rem;">
+                <span>Total:</span>
+                <span id="pos-total">$0.00</span>
+              </div>
+              <button class="btn btn-accent" style="width: 100%;" id="btn-checkout" onclick="pos.checkout()">Complete Sale</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Inventory Management View (Manager) -->
+        <section id="view-inventory" class="view-section">
+          <div class="table-container">
+            <div class="table-header">
+              <h3>Product Management</h3>
+              <div>
+                <button class="btn btn-primary" onclick="inventory.showProductModal()">+ Add Product</button>
+                <button class="btn btn-accent" onclick="inventory.showProcurementModal()">Record Procurement</button>
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Reorder Lvl</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/inventory.js"></script>
+  <script src="js/pos.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
